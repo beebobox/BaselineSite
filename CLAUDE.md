@@ -35,6 +35,7 @@ Future sites are built by forking this template, not by adding features to it. I
 - **Cite the file** when proposing edits. "In `src/protocol/commands.ts:42`, change…" beats "in commands.ts."
 - **Don't double-check by asking.** If a deterministic check exists (typecheck, test, schema), run it. Don't ask me to confirm what a tool can verify.
 - **Stay in TypeScript-strict mindset.** If you reach for `any` or a non-null assertion, that's a signal the design is wrong — surface the design question instead.
+- **Confirm vague referents before acting.** When a request points at "the plan" / "the critique" / "the changes" / "your answer", name back the exact artifact (file path, message, or commit) you'll act on and wait — don't infer. If the named thing is empty or doesn't exist (nothing to stage, no agreement on record), say so plainly instead of fabricating work.
 
 ## Out of scope for the template
 
