@@ -1,0 +1,12 @@
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+pnpm-lock.yaml
+public/
+next-env.d.ts
+
+# Project docs are author-formatted; do not reflow.
+*.md
