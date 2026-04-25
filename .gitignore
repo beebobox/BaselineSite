@@ -1,0 +1,60 @@
+# --- Node / pnpm ---
+node_modules/
+.pnpm-store/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Next.js ---
+.next/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Env (never commit) ---
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# --- Prisma + SQLite (dev DBs are local-only; migrations stay committed) ---
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+prisma/*.db
+prisma/*.db-journal
+
+# --- Tests ---
+coverage/
+.vitest/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/blob-report/
+
+# --- Editors / IDEs ---
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.shared.json
+.idea/
+.vs/
+*.swp
+*.swo
+*~
+
+# --- OS / OneDrive cruft ---
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# --- Misc ---
+*.local
+.cache/
