@@ -86,6 +86,7 @@ Clients never send commands. Clients send intents. The server decides the result
 
 | `name` | Payload | Notes |
 |---|---|---|
+| `intent.hello` | `{ resumeToken?: string; lastSeq?: number }` | First message after WS open. Connection rejects all other intents with `AUTH_REQUIRED` until `intent.hello` is processed. Server responds with `auth.session` (always) and replayed envelopes (if `resumeToken` matched a live buffer). See §6. |
 | `intent.submit` | `{ formId: string; fields: Record<string, Json> }` | The server validates and emits `form.result`. |
 | `intent.invoke` | `{ action: string; args: Json }` | Generic action. `action` is per-site vocabulary. |
 | `intent.subscribe` | `{ kind: TopicKind; id?: string }` | `TopicKind` is a closed zod enum extended per-site; `id` is free-form and authorized server-side per (kind, id). |
@@ -102,7 +103,8 @@ Client                                   Server
   │  101 Switching Protocols               │
   │◄───────────────────────────────────────┤
   │                                        │
-  │  hello { resumeToken?, lastSeq? }      │
+  │  intent.hello { resumeToken?,          │
+  │                 lastSeq? }             │
   ├───────────────────────────────────────►│
   │                                        │ if resumeToken+lastSeq present AND
   │                                        │ that connection's buffer still exists,
@@ -128,10 +130,12 @@ Client                                   Server
 
 Reconnect rules:
 
+- WS upgrade advertises `Sec-WebSocket-Protocol: spa-template-v1`. Future v2 servers may advertise both v1 and v2 and pick the highest the client offers; the in-envelope `v` field stays as a per-message sanity/debug check.
 - Client backs off: 0.5s, 1s, 2s, 5s, 15s, 30s, then 30s steady — each delay multiplied by a uniform random factor in [0.8, 1.2] to avoid thundering herd.
-- Client sends `resumeToken` (from the prior `auth.session`) and `lastSeq` in the next `hello`. If the server still has the per-connection buffer, it replays. If not, it issues a new `resumeToken` in a fresh `auth.session` and the client treats local state as stale (clears the store).
-- `seq` resets to 1 on every successful new connection.
-- Replay buffer scope is per connection, not per user. Two open tabs each get their own buffer; one tab's reconnect cannot drain another's queue.
+- Client sends `intent.hello` with `resumeToken` (from the prior `auth.session`) and `lastSeq` as its first message. If the server still has the per-connection buffer, it replays. If not, it issues a new `resumeToken` in a fresh `auth.session` and the client treats local state as stale (clears the store).
+- **Token rotation.** Every successful `auth.session` carries a fresh `resumeToken`; the prior token is invalidated server-side immediately. Tokens are single-use across resumes.
+- **Seq reset.** `seq` resets to 1 on every successful TCP upgrade. Replayed envelopes from the prior connection retain their original seq numbers; the new connection's first fresh envelope is `seq: 1`. Client dedupes replay against `lastSeq` and detects the boundary by the seq jump.
+- **Replay buffer.** Scope is per connection, not per user — two open tabs each get their own buffer; one tab's reconnect cannot drain another's queue. Capacity is a hard FIFO 200-envelope cap while the connection is live. After disconnect, the entire buffer is dropped 60s later via a per-connection timeout (no per-envelope TTL, no periodic sweep).
 - **Liveness.** Server pings every 25s; client must pong within 25s. Either side closes the connection if 50s elapse without seeing the expected message from the other (i.e. two missed beats).
 
 ## 7. Security baseline
